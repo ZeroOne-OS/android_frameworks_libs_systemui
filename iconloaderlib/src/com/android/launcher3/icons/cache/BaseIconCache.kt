@@ -324,6 +324,10 @@ constructor(
                 obj?.let { loadFallbackTitle(it, entry, cachingLogic, user) }
             }
         }
+
+        if (entry.bitmap.isLowRes && !lookupFlags.useLowRes()) {
+            entry.bitmap = getDefaultIcon(user)
+        }
         return entry
     }
 
@@ -489,8 +493,7 @@ constructor(
                 }
             }
 
-            val shouldAddToCache =
-                !(lookupFlags.skipAddToMemCache() && Flags.restoreArchivedAppIconsFromDb())
+            val shouldAddToCache = !lookupFlags.skipAddToMemCache()
             // Only add a filled-out entry to the cache
             if (entryUpdated && shouldAddToCache) {
                 cache[cacheKey] = entry
