@@ -67,9 +67,53 @@ public class DynamicColors {
         return ALL_NEUTRAL_PALETTE_CACHE;
     }
 
+    /**
+     * Gets all DynamicColor tokens for the neutral palettes.
+     *
+     * @param lFactor multiplier of luminance
+     * @param cFactor multiplier of chroma
+     * @param whole whether to tint both palettes, not only the first
+     */
+    public static Map<String, DynamicColor> getAllNeutralPalette(
+            float lFactor, float cFactor, boolean whole) {
+        if (lFactor == 1f && cFactor == 1f) return ALL_NEUTRAL_PALETTE_CACHE;
+        Map<String, DynamicColor> result = new LinkedHashMap<>(ALL_NEUTRAL_PALETTE_CACHE);
+        result.putAll(
+                generatePaletteColors(
+                        Map.of("neutral1", (s) -> s.neutralPalette), lFactor, cFactor));
+        if (whole) {
+            result.putAll(
+                    generatePaletteColors(
+                            Map.of("neutral2", (s) -> s.neutralVariantPalette), lFactor, cFactor));
+        }
+        return result;
+    }
+
     /** Gets all DynamicColor tokens for the accent palettes. */
     public static Map<String, DynamicColor> getAllAccentPalette() {
         return ALL_ACCENT_PALETTE_CACHE;
+    }
+
+    /**
+     * Gets all DynamicColor tokens for the accent palettes.
+     *
+     * @param lFactor multiplier of luminance
+     * @param cFactor multiplier of chroma
+     * @param whole whether to tint the second palette too
+     */
+    public static Map<String, DynamicColor> getAllAccentPalette(
+            float lFactor, float cFactor, boolean whole) {
+        if (lFactor == 1f && cFactor == 1f) return ALL_ACCENT_PALETTE_CACHE;
+        Map<String, DynamicColor> result = new LinkedHashMap<>(ALL_ACCENT_PALETTE_CACHE);
+        result.putAll(
+                generatePaletteColors(
+                        Map.of("accent1", (s) -> s.primaryPalette), lFactor, cFactor));
+        if (whole) {
+            result.putAll(
+                    generatePaletteColors(
+                            Map.of("accent2", (s) -> s.secondaryPalette), lFactor, cFactor));
+        }
+        return result;
     }
 
     /** Gets all DynamicColor tokens for the error palette */
@@ -122,6 +166,13 @@ public class DynamicColors {
 
     private static Map<String, DynamicColor> generatePaletteColors(
             Map<String, Function<DynamicScheme, TonalPalette>> paletteMap) {
+        return generatePaletteColors(paletteMap, 1f, 1f);
+    }
+
+    private static Map<String, DynamicColor> generatePaletteColors(
+            Map<String, Function<DynamicScheme, TonalPalette>> paletteMap,
+            float lFactor,
+            float cFactor) {
 
         return paletteMap.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
@@ -144,12 +195,16 @@ public class DynamicColors {
                                                                 /* tone= */ (s) ->
                                                                         (double)
                                                                                 ((1000.0f - shade)
-                                                                                        / 10f),
+                                                                                        / 10f)
+                                                                                * lFactor,
                                                                 /* isBackground= */ true,
+                                                                /* chromaMultiplier= */ (s) ->
+                                                                        (double) cFactor,
                                                                 /* background= */ null,
                                                                 /* secondBackground= */ null,
                                                                 /* contrastCurve= */ null,
-                                                                /* toneDeltaPair= */ null);
+                                                                /* toneDeltaPair= */ null,
+                                                                /* opacity= */ null);
 
                                                 return new AbstractMap.SimpleImmutableEntry<>(
                                                         tokenName, token);
