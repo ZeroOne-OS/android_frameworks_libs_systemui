@@ -73,6 +73,10 @@ public class ColorScheme {
     private final TonalPalette mError;
     private final List<Hct> mProposedSeedHcts;
     private final double mContrast;
+    private final float mLuminanceFactor;
+    private final float mChromaFactor;
+    private final boolean mWholePalette;
+    private final boolean mTintBackground;
 
     public ColorScheme(@ColorInt int seed, boolean isDark, @ThemeStyle.Type int style,
             double contrastLevel, SpecVersion specVersion, Platform platform) {
@@ -103,6 +107,10 @@ public class ColorScheme {
         this.mIsDark = isDark;
         this.mStyle = style;
         this.mContrast = contrastLevel;
+        this.mLuminanceFactor = luminanceFactor;
+        this.mChromaFactor = chromaFactor;
+        this.mWholePalette = wholePalette;
+        this.mTintBackground = tintBackground;
 
         mProposedSeedHcts = seeds.stream().map(Hct::fromInt).toList();
 
@@ -277,6 +285,31 @@ public class ColorScheme {
 
     public DynamicScheme getBgMaterialScheme() {
         return mBgScheme;
+    }
+
+    /** Multiplier of the palette luminance. */
+    public float getLuminanceFactor() {
+        return mLuminanceFactor;
+    }
+
+    /** Multiplier of the palette chroma. */
+    public float getChromaFactor() {
+        return mChromaFactor;
+    }
+
+    /** Whether the factors also change the secondary palettes. */
+    public boolean isWholePalette() {
+        return mWholePalette;
+    }
+
+    /** Whether the factors also change the neutral palettes. */
+    public boolean isBackgroundTinted() {
+        return mTintBackground;
+    }
+
+    /** Whether the user's adjustments make this differ from the regular scheme of its seeds. */
+    public boolean isTuned() {
+        return mLuminanceFactor != 1f || mChromaFactor != 1f || mBgScheme != mMaterialScheme;
     }
 
     public TonalPalette getAccent1() {
